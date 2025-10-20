@@ -277,10 +277,6 @@ class Blog(Container):
         """
 
         post = Post(self, docname, info)
-        if post.date and post.date < TOMORROW:
-            self.posts.add(post)
-        else:
-            self.drafts.add(post)
         for catalog in self.catalogs.values():
             catalog.add(post)
 
