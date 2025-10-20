@@ -369,8 +369,7 @@ def process_posts(app, doctree):
                         raise ValueError("invalid post date in: " + docname)
                 else:
                     raise ValueError(
-                        "invalid post date (%s) in " % (date)
-                        + docname
+                        "invalid post date (%s) in "
                         + ". Expected format: %s" % post_date_format
                     )
 
@@ -448,7 +447,7 @@ def process_posts(app, doctree):
                 coll = catalog[label]  # NOQA
 
         if postinfo["date"]:
-            coll = blog.archive[postinfo["date"].year]  # NOQA
+            coll = blog.archive[postinfo["date"].year]
 
 
 def process_postlist(app, doctree, docname):
