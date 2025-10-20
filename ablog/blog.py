@@ -431,14 +431,14 @@ class Post(BlogPageMixin):
 
         doctree = new_document("")
         if fulltext:
+            for node in self.excerpt:
+                doctree.append(node.deepcopy())
+        else:
             deepcopy = self.doctree.deepcopy()
             if isinstance(deepcopy, nodes.document):
                 doctree.extend(deepcopy.children)
             else:
                 doctree.append(deepcopy)
-        else:
-            for node in self.excerpt:
-                doctree.append(node.deepcopy())
         app = self._blog.app
         revise_pending_xrefs(doctree, pagename)
         app.env.resolve_references(doctree, pagename, app.builder)
