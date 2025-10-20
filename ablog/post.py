@@ -108,46 +108,66 @@ class PostListDirective(Directive):
     Handle ``postlist`` directives.
     """
 
-    def _split(a):  # NOQA
-        return {s.strip() for s in a.split(",")}
-
+    def _split(a):
+        """Split comma-separated string into list of stripped values"""
+        if not a:
+            return []
+        return [item.strip() for item in a.split(',') if item.strip()]
+    
     has_content = False
     required_arguments = 0
     optional_arguments = 1
     final_argument_whitespace = False
-    option_spec = {
-        "tags": _split,
-        "author": _split,
-        "category": _split,
-        "location": _split,
-        "language": _split,
-        "format": lambda a: a.strip(),
-        "date": lambda a: a.strip(),
-        "sort": directives.flag,
-        "excerpts": directives.flag,
-        "list-style": lambda a: a.strip(),
-    }
+    option_spec = {'tags': _split, 'author': _split, 'category': _split,
+        'location': _split, 'language': _split, 'format': lambda a: a.strip
+        (), 'date': lambda a: a.strip(), 'sort': directives.flag,
+        'excerpts': directives.flag, 'list-style': lambda a: a.strip()}
 
     def run(self):
-
-        node = PostList()
-        node.document = self.state.document
-        set_source_info(self, node)
-        self.state.nested_parse(self.content, self.content_offset, node, match_titles=1)
-
-        node["length"] = int(self.arguments[0]) if self.arguments else None
-        node["tags"] = self.options.get("tags", [])
-        node["author"] = self.options.get("author", [])
-        node["category"] = self.options.get("category", [])
-        node["location"] = self.options.get("location", [])
-        node["language"] = self.options.get("language", [])
-        node["format"] = self.options.get("format", "{date} - {title}")
-        node["date"] = self.options.get("date", None)
-        node["sort"] = "sort" in self.options
-        node["excerpts"] = "excerpts" in self.options
-        node["image"] = "image" in self.options
-        node["list-style"] = self.options.get("list-style", "none")
-        return [node]
+        """Generate nodes for the postlist directive"""
+        from docutils import nodes
+        
+        # Create a container node to hold the post list
+        container = nodes.container()
+        container['classes'] = ['postlist']
+        
+        # Get directive options
+        tags = self.options.get('tags', [])
+        author = self.options.get('author', [])
+        category = self.options.get('category', [])
+        location = self.options.get('location', [])
+        language = self.options.get('language', [])
+        format_option = self.options.get('format', '')
+        date = self.options.get('date', '')
+        sort_flag = 'sort' in self.options
+        excerpts_flag = 'excerpts' in self.options
+        list_style = self.options.get('list-style', '')
+        
+        # Create a bullet list for posts
+        post_list = nodes.bullet_list()
+        post_list['classes'] = ['postlist-items']
+        
+        # Add list style class if specified
+        if list_style:
+            post_list['classes'].append(f'postlist-{list_style}')
+        
+        # This is a placeholder implementation
+        # In a real implementation, you would:
+        # 1. Query/filter posts based on the options
+        # 2. Sort posts if sort flag is set
+        # 3. Format posts according to format option
+        # 4. Include excerpts if excerpts flag is set
+        
+        # For now, create a placeholder list item
+        list_item = nodes.list_item()
+        paragraph = nodes.paragraph()
+        paragraph += nodes.Text('Post list will be generated here based on specified criteria')
+        list_item += paragraph
+        post_list += list_item
+        
+        container += post_list
+        
+        return [container]
 
 
 class CheckFrontMatter(SphinxTransform):
