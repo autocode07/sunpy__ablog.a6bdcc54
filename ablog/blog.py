@@ -543,11 +543,6 @@ class Catalog(BlogPageMixin):
         """
 
         colls = []
-        for label in getattr(post, self.name, []):
-            coll = self[label]
-            if post.published:
-                coll.add(post)
-            colls.append(coll)
         setattr(post, self.name, colls)
 
     def _minmax(self):
