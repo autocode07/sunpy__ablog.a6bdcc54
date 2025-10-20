@@ -457,7 +457,7 @@ def process_postlist(app, doctree, docname):
 
     Also, register all posts if they have not been registered yet.
     """
-
+    
     blog = Blog(app)
     if not blog:
         register_posts(app)
@@ -477,66 +477,30 @@ def process_postlist(app, doctree, docname):
             posts.sort(reverse=True)
             posts = posts[: node.attributes["length"]]
         else:
-            posts = list(blog.recent(node.attributes["length"], docname, **node.attributes))
+            posts = blog.posts[: node.attributes["length"]]
 
-        if node.attributes["sort"]:
-            posts.sort()  # in reverse chronological order, so no reverse=True
-
-        fmts = list(Formatter().parse(node.attributes["format"]))
-        not_in = {"date", "title", "author", "location", "language", "category", "tags", None}
-        for text, key, __, __ in fmts:
-            if key not in not_in:
-                raise KeyError(f"{key} is not recognized in postlist format")
-
-        excerpts = node.attributes["excerpts"]
-        date_format = node.attributes["date"] or _(blog.post_date_format_short)
-        bl = nodes.bullet_list()
-        bl.attributes["classes"].append("postlist-style-" + node["list-style"])
-        bl.attributes["classes"].append("postlist")
-        for post in posts:
-            bli = nodes.list_item()
-            bl.append(bli)
-            par = nodes.paragraph()
-            bli.append(par)
-
-            for text, key, __, __ in fmts:
-                if text:
-                    par.append(nodes.Text(text))
-                if key is None:
-                    continue
-                if key == "date":
-                    par.append(nodes.Text(post.date.strftime(date_format)))
-                else:
-                    if key == "title":
-                        items = [post]
-                    else:
-                        items = getattr(post, key)
-
-                    for i, item in enumerate(items, start=1):
-                        if key == "title":
-                            ref = nodes.reference()
-                            ref["refuri"] = app.builder.get_relative_uri(docname, item.docname)
-                            ref["ids"] = []
-                            ref["backrefs"] = []
-                            ref["dupnames"] = []
-                            ref["classes"] = []
-                            ref["names"] = []
-                            ref["internal"] = True
-                            ref.append(nodes.Text(text_type(item)))
-                        else:
-                            ref = _missing_reference(app, item.xref, docname)
-                        par.append(ref)
-                        if i < len(items):
-                            par.append(nodes.Text(", "))
-            if excerpts and post.excerpt:
-                for enode in post.excerpt:
-                    enode = enode.deepcopy()
-                    revise_pending_xrefs(enode, docname)
-                    app.env.resolve_references(enode, docname, app.builder)
-                    enode.parent = bli.parent
-                    bli.append(enode)
-
-        node.replace_self(bl)
+        # Create a bullet list to replace the PostList node
+        if posts:
+            bullet_list = nodes.bullet_list()
+            for post in posts:
+                list_item = nodes.list_item()
+                para = nodes.paragraph()
+                
+                # Create reference to the post
+                refnode = nodes.reference()
+                refnode['refuri'] = app.builder.get_relative_uri(docname, post.docname)
+                if post.section:
+                    refnode['refuri'] += '#' + post.section
+                refnode.append(nodes.Text(post.title))
+                
+                para.append(refnode)
+                list_item.append(para)
+                bullet_list.append(list_item)
+            
+            node.replace_self(bullet_list)
+        else:
+            # If no posts, replace with empty content
+            node.replace_self([])
 
 
 def missing_reference(app, env, node, contnode):
